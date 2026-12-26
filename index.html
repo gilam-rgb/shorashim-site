@@ -1,0 +1,45 @@
+var C=function(t,i,inc,tip,q,p){return{t:t,i:i,inc:inc,tip:tip,q:q.split('|'),p:p||[],due:'',draft:'',img:''}};
+var DEF={title:'עבודת השורשים שלי',msg:'ברוכים הבאים למסע אל השורשים!',hero:'🌳',stages:['🌰','🌱','🪴','🌳'],tree:1,photo:1,cardLabel:'🎤 קלף לראיון',cards:['איזה משחק אהבת בילדות?','איך נראה הבית שגדלת בו?','מה הרגע שהכי גאה בו?'],notes:[],rub:['תוכן ועומק|15','ראיונות ומקורות|10','כתיבה ולשון|8','עיצוב והמחשה|4','עמידה בזמנים|3'],ch:[
+C('מבוא','🚀','למה יוצאים למסע, ציפיות ושאלת חקר','כתבו בגוף ראשון. 4–5 משפטים לכל תשובה מספיקים.','למה חשוב להכיר את השורשים?|מה אני כבר יודע על משפחתי?|מה מסקרן אותי לגלות?|מהי שאלת החקר שלי?|את מי אראיין ומתי?'),
+C('אני והשם שלי','🙋','סיפור השם, תכונות, תחביבים וחלומות','שאלו את ההורים אילו שמות נוספים שקלו.','מי בחר את שמי ולמה?|מה משמעות שמי?|על שם מי אני קרוי?|מהן התכונות הבולטות שלי?|מה אני אוהב לעשות?|מה החלום שלי?'),
+C('המשפחה הגרעינית','🏠','כתיבה וראיון לכל בן משפחה','בחרו זמן רגוע לראיון והקליטו רק באישור.','איך נראה יום רגיל בבית?|איזה הרגל מיוחד יש לנו?|מה אנחנו אוהבים לעשות יחד?|איזה סיפור מצחיק חוזר שוב ושוב?|איזה ערך חשוב אצלנו?',[4,5,7]),
+C('סבים וסבתות','👵','כתיבה וראיון לכל סבא וסבתא','שאלו שאלה אחת בכל פעם ובקשו דוגמה. אם אי אפשר לראיין, שאלו קרוב משפחה.','מה למדתי מהסבים והסבתות?|איזה זיכרון משותף אהוב עליי?|במה אני דומה להם?|מה השתנה מאז ילדותם?',[0,1,2,3]),
+Object.assign(C('ארץ מוצא ועלייה','🧳','מסלול המשפחה, קשיים ושמחות','היעזרו במפה ובמסמכים ישנים.','מאילו ארצות הגיעה המשפחה?|למה ומתי עברו?|איך הייתה הדרך?|מה היה הקושי הגדול?|איך נקלטו בארץ או ביישוב?|אילו שפות דיברו?'),{sp:1}),
+Object.assign(C('מסורות ומאכלים','🍲','חגים, מנהגים ומתכון משפחתי','בשלו יחד וצלמו את התהליך.','איזה חג מיוחד אצלנו ואיך חוגגים?|אילו מנהגים עוברים מדור לדור?|מהו המתכון המשפחתי?|מה הסיפור שמאחוריו?|איזה שיר או פתגם שומעים בבית?'),{sp:1}),
+Object.assign(C('חפץ שעובר בדורות','🕯️','תיאור החפץ, מקורו וערכו','צלמו את החפץ על רקע חלק.','מהו החפץ ואיך הוא נראה?|למי היה שייך?|איך הגיע אלינו?|אילו זיכרונות קשורים בו?|למה שומרים עליו?'),{sp:1}),
+C('סיכום אישי','🌳','תובנות, תודות ורפלקציה','קראו שוב את המבוא ובדקו אם עניתם על שאלת החקר.','מה גיליתי?|מה הפתיע אותי?|מה היה קשה בעבודה?|מה ארצה להעביר הלאה?|למי אני רוצה להודות ולמה?')]};
+
+function handle(a,p,db){
+ var cfg=db.get('cfg')||DEF,code=db.get('code')||'1234';
+ if(a=='cfg')return cfg;
+ function lim(k,ok){var x=db.get('x:'+k);if(!x||Date.now()-x.t>9e5)x={n:0,t:Date.now()};if(x.n>=10)throw new Error('יותר מדי ניסיונות, נסו בעוד רבע שעה');if(!ok){x.n++;db.set('x:'+k,x)}}
+ if(a=='login'||a=='save'||a=='photo'){
+  var id=[p.f,p.l,p.c].map(function(x){return String(x).trim()}).join('|'),s=db.get('s:'+id);
+  if(s){lim(id,s.pin===p.pin);if(s.pin!==p.pin)throw new Error('הקוד האישי שגוי')}
+  if(!s){s={id:id,f:p.f,l:p.l,c:p.c,pin:p.pin,ans:{},st:{},fb:{},tree:{},log:[],help:''};db.set('s:'+id,s)}
+  if(a=='save'){
+   if(p.sent!=null){s.st[p.sent]=p.kind;s.log.push({d:Date.now(),k:p.sent,v:p.kind})}if(p.final)s.final=Date.now();
+   ['ans','tree','help'].forEach(function(k){s[k]=p[k]});s.seen=Date.now();db.set('s:'+id,s)}
+  if(a=='photo')db.set('p:'+id+'|'+p.k,p.img);
+  s.ph={};db.keys('p:'+id+'|').forEach(function(k){s.ph[k.split('|').pop()]=db.get(k)});
+  var o={};for(var q in s)if(q!='rub')o[q]=s[q];return o}
+ lim('teacher',p.code===code);if(p.code!==code)throw new Error('קוד המורה שגוי');
+ if(a=='note'||a=='ev'){var u=db.get('s:'+p.id);if(a=='ev')u.ev=p.ev;else(u.notes=u.notes||[]).unshift({t:p.text,d:Date.now()});db.set('s:'+p.id,u)}
+ if(a=='del'){db.set('s:'+p.id,null);db.keys('p:'+p.id+'|').forEach(function(k){db.set(k,null)})}
+ if(a=='rub'||a=='delnote'||a=='ev'){var u=db.get('s:'+p.id);if(a=='delnote')(u.notes||[]).splice(p.i,1);else u.rub=p.rub;db.set('s:'+p.id,u)}
+ if(a=='setcfg')db.set('cfg',p.cfg);
+ if(a=='newcode')db.set('code',p.n);
+ if(a=='fb'){var t=db.get('s:'+p.id);t.fb[p.k]=p.text;if(p.st){t.st[p.k]=p.st;t.log.push({d:Date.now(),k:p.k,v:p.st})}db.set('s:'+p.id,t)}
+ return {cfg:db.get('cfg')||DEF,all:db.keys('s:').map(db.get).filter(Boolean).map(function(s){s.ph={};db.keys('p:'+s.id+'|').forEach(function(q){s.ph[q.split('|').pop()]=db.get(q)});return s})}
+}
+
+function doGet(){return HtmlService.createHtmlOutputFromFile('index').setTitle("עבודת השורשים שלי").setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL).addMetaTag('viewport','width=device-width,initial-scale=1')}
+function api(a,p){var lock=LockService.getScriptLock();lock.waitLock(20000);try{
+ var ss=SpreadsheetApp.getActive(),sh=ss.getSheetByName('data')||ss.insertSheet('data');
+ var rows=sh.getLastRow()?sh.getRange(1,1,sh.getLastRow(),13).getValues():[];
+ var find=function(k){for(var i=0;i<rows.length;i++)if(rows[i][0]===k)return i;return -1};
+ return handle(a,p,{get:function(k){var i=find(k);return i<0?null:JSON.parse(rows[i].slice(1).map(function(c){return String(c).replace(/^~/,'')}).join(''))},
+  set:function(k,v){var i=find(k),j=JSON.stringify(v),r=[k];for(var n=0;n<12;n++){var c=j.slice(n*45000,(n+1)*45000);r.push(c?'~'+c:'')}if(j.length>540000)throw new Error('העבודה ארוכה מדי');if(i<0){i=rows.length;rows.push(r)}else rows[i]=r;sh.getRange(i+1,1,1,13).setValues([r])},
+  keys:function(x){return rows.map(function(r){return r[0]}).filter(function(k){return String(k).indexOf(x)===0})}})
+}finally{lock.releaseLock()}}
+function doPost(e){var r;try{var q=JSON.parse(e.postData.contents);r={ok:api(q.a,q.p)}}catch(x){r={err:x.message}}return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON)}
